@@ -2,7 +2,7 @@
 // test_plan.md: AC-003 to AC-009, X-12, X-13, X-14, X-16, X-21, X-23 to X-27.
 
 import { describe, expect, test } from 'vitest';
-import type { ScheduleView } from '../src/domain/types';
+import type { RegistrationData, ScheduleView } from '../src/domain/types';
 import { createHarness, expectStatus, flagCodes, resultFor } from './helpers/harness';
 import { history, T0 } from './helpers/world';
 
@@ -62,6 +62,53 @@ describe('AC-004 Time conflict flagged on add (FR-003, FR-011)', () => {
     const view = await addTo8100('CSCI8300-002');
     expect(flagCodes(view, 'CSCI8100-001')).not.toContain('TIME_CONFLICT');
     expect(flagCodes(view, 'CSCI8300-002')).not.toContain('TIME_CONFLICT');
+  });
+});
+
+// AC-036 to AC-038 and the lecture-plus-lab case come from the Time Conflict definition,
+// added to spec.md while writing formal/time_conflict.als (assumptions A1, A3, A4).
+describe('Time Conflict definition (AC-036, AC-037, AC-038)', () => {
+  const extraSections = (d: RegistrationData) => d.sections.push(
+    { id: 'CSCI8300-003', courseId: 'CSCI 8300', term: 'FA27', meetings: [{ days: ['TUE'], start: '18:45', end: '20:00' }], capacity: 30, seatsAvailable: 8, status: 'OPEN' },
+    { id: 'CSCI8300-004', courseId: 'CSCI 8300', term: 'FA27', meetings: [], capacity: 30, seatsAvailable: 8, status: 'OPEN' },
+    { id: 'CSCI8300-005', courseId: 'CSCI 8300', term: 'FA27', meetings: [{ days: ['MON'], start: '17:30', end: '18:45' }, { days: ['THU'], start: '18:30', end: '19:20' }], capacity: 30, seatsAvailable: 8, status: 'OPEN' },
+  );
+  const addTo8100 = async (sectionId: string): Promise<ScheduleView> => {
+    const h = createHarness({ data: extraSections });
+    await h.sync();
+    const id = await h.createDraft('stu-a', 'FA27', ['CSCI8100-001']);
+    const res = await h.as('stu-a').post(`/schedules/${id}/sections`, { sectionId });
+    expectStatus(res, 200);
+    return res.body;
+  };
+
+  test('AC-036 back-to-back (ends 18:45, starts 18:45) flags neither', async () => {
+    const view = await addTo8100('CSCI8300-003');
+    expect(flagCodes(view, 'CSCI8100-001')).not.toContain('TIME_CONFLICT');
+    expect(flagCodes(view, 'CSCI8300-003')).not.toContain('TIME_CONFLICT');
+  });
+
+  test('AC-037 a section with no meeting times flags neither', async () => {
+    const view = await addTo8100('CSCI8300-004');
+    expect(flagCodes(view, 'CSCI8100-001')).not.toContain('TIME_CONFLICT');
+    expect(flagCodes(view, 'CSCI8300-004')).not.toContain('TIME_CONFLICT');
+  });
+
+  test('AC-038 removing one of two conflicting sections clears the other flag', async () => {
+    const h = createHarness();
+    await h.sync();
+    const id = await h.createDraft('stu-a', 'FA27', ['CSCI8100-001', 'CSCI8200-001']);
+
+    const res = await h.as('stu-a').delete(`/schedules/${id}/sections/CSCI8200-001`);
+
+    expectStatus(res, 200);
+    expect(flagCodes(res.body, 'CSCI8100-001')).not.toContain('TIME_CONFLICT');
+  });
+
+  test('lecture + lab: a conflict on the lab meeting alone flags both', async () => {
+    const view = await addTo8100('CSCI8300-005');
+    expect(flagCodes(view, 'CSCI8100-001')).toContain('TIME_CONFLICT');
+    expect(flagCodes(view, 'CSCI8300-005')).toContain('TIME_CONFLICT');
   });
 });
 
