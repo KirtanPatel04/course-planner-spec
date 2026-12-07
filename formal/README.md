@@ -59,26 +59,26 @@ A further modelling choice: AC-004's 8:40 PM is not on a 15-minute slot, so the 
 
 ## Run results
 
-The Alloy Analyzer could not be run in the AI session that wrote this (the jar download was blocked). Fill this table in from *Execute All*.
+Run in Alloy Analyzer 6.2.0 (SAT4J solver), *Execute All*, after the fix described under "What the AI got wrong". **All 16 commands gave the expected result.**
 
 | Command | Expected | Actual |
 |---|---|---|
-| `run ShowConflict` | instance | |
-| `run AC004_BothFlagged` | instance | |
-| `run AC004_Overlap_Unflagged_Rejected` (rejected: overlap) | no instance | |
-| `run AC036_BackToBack_Clean` | instance | |
-| `run AC036_BackToBack_Flagged_Rejected` (rejected: back-to-back) | no instance | |
-| `run DifferentDays_Clean` | instance | |
-| `run AC037_Online_Flagged_Rejected` (rejected) | no instance | |
-| `run LabMeetingConflict` | instance | |
-| `run SingleSection_Flagged_Rejected` (rejected) | no instance | |
-| `run AC038_RemoveClearsFlag` | instance | |
-| `check BothSectionsFlagged` | no counterexample | |
-| `check BackToBackNotConflict` | no counterexample | |
-| `check OverlapMeansSharedSlot` | no counterexample | |
-| `check NoFlagMeansNoSharedSlot` | no counterexample | |
-| `check AddIsMonotoneAndPaired` | no counterexample | |
-| `check RemoveNeverAddsFlags` | no counterexample | |
+| `run ShowConflict` | instance || Instance found, as expected |
+| `run AC004_BothFlagged` | instance || Instance found, as expected |
+| `run AC004_Overlap_Unflagged_Rejected` (rejected: overlap) | no instance || No instance found, as expected |
+| `run AC036_BackToBack_Clean` | instance || Instance found, as expected |
+| `run AC036_BackToBack_Flagged_Rejected` (rejected: back-to-back) | no instance || No instance found, as expected |
+| `run DifferentDays_Clean` | instance || Instance found, as expected |
+| `run AC037_Online_Flagged_Rejected` (rejected) | no instance || No instance found, as expected |
+| `run LabMeetingConflict` | instance || Instance found, as expected |
+| `run SingleSection_Flagged_Rejected` (rejected) | no instance || No instance found, as expected |
+| `run AC038_RemoveClearsFlag` | instance || Instance found, as expected |
+| `check BothSectionsFlagged` | no counterexample || No counterexample found, as expected |
+| `check BackToBackNotConflict` | no counterexample || No counterexample found, as expected |
+| `check OverlapMeansSharedSlot` | no counterexample || No counterexample found, as expected |
+| `check NoFlagMeansNoSharedSlot` | no counterexample || No counterexample found, as expected |
+| `check AddIsMonotoneAndPaired` | no counterexample || No counterexample found, as expected |
+| `check RemoveNeverAddsFlags` | no counterexample || No counterexample found, as expected |
 
 ### Cross-check against the implementation
 
@@ -107,7 +107,8 @@ The decisions the model forced were also checked against the real validator, wit
 - *Fact vs. predicate (semantic).* The course's Alloy prompt says to express the requirement "in a fact or predicate", and the CafeOBJ version says to add "only if the requirement would still hold". Either reading of the requirement as "no overlaps allowed" is wrong for this spec. AC-004 adds the conflicting section and flags it, so a fact saying "no two sections overlap" would make AC-004's own scenario impossible. The requirement is a relationship between overlap and the flag set, written as the predicate `timeConflictRule`. A separate fact applies it only to schedules the system produces.
 - *Two inconsistent versions (process).* AI was used in two sessions, a browser chat and Claude Code. They produced two different models of the same rule: one used minutes with `12 Int`, the other 15-minute slots with `7 Int`, with different command names and different numbering for the new acceptance criteria. The browser README also overwrote the project's root README. Everything was merged into one model, one README and one AC numbering by hand, and the root README was restored.
 - *Slot rounding.* With 15-minute slots, AC-004's 8:40 PM end time cannot be represented exactly, so the model rounds it to 8:45 PM. This does not change the result, but the model no longer matches the spec's numbers exactly.
-- *Syntax:* see the Run results table for what the Analyzer reported and any fixes made.
+- *Unused variable (syntax/compile warning, fixed by hand).* In `sharesSlot` the generated model wrote `some d: m1.days & m2.days, t: Int | ...` but never used `d`. Alloy reported "This variable is unused" and, because it stops on warnings by default, ran none of the commands. The fix split it into `some m1.days & m2.days` and `some t: Int | ...`. After that, every command gave the expected result.
+- *Bounded results.* "No counterexample" means none exists within the scopes used (up to 5 sections, meetings and schedules, 7-bit integers). It is not a proof for all sizes, but it covers every case in the acceptance criteria.
 
 **What the model showed about spec.md.** The English said "time conflicts flagged" but never defined a conflict. To write the model we had to decide:
 - whether intervals are closed or half-open (the back-to-back case)

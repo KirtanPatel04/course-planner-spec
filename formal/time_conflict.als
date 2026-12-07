@@ -158,8 +158,10 @@ pred ac004Setup[s: Schedule, a, b: Section] {
 -- Shared-slot meaning of a conflict: there is a day and a 15-minute slot that both
 -- meetings occupy. Used to check that the inequality form in overlaps is right.
 pred sharesSlot[m1, m2: Meeting] {
-  -- A1, A2: some shared day and some slot t inside both half-open intervals.
-  some d: m1.days & m2.days, t: Int |
+  -- A2: some shared day.
+  some m1.days & m2.days
+  -- A1: some slot t inside both half-open intervals.
+  some t: Int |
     m1.startSlot <= t and t < m1.endSlot and m2.startSlot <= t and t < m2.endSlot
 }
 
