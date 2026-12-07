@@ -160,7 +160,7 @@ And CSCI8200-001 is flagged TIME_CONFLICT naming CSCI8100-001
 
 **AT-004-3 [outside] [control]** Draft = {CSCI8100-001}, add CSCI8300-002 (Tue 18:46–21:26, one minute apart) → 200, neither section has TIME_CONFLICT.
 
-*Not tested:* a section starting at exactly 18:45. See Spec gap G-1.
+*Not tested:* a section starting at exactly 18:45. See Spec gap G-1 (now answered in spec.md, Time Conflict and AC-036).
 
 ### AC-005: Missing prerequisite flagged on add
 
@@ -667,7 +667,7 @@ Listed for the spec owner. None of them is resolved here; tests that would need 
 
 | # | Question | Where it matters |
 |---|---|---|
-| G-1 | Is a section ending at 18:45 in conflict with one starting at 18:45? | AC-004 boundary (not tested) |
+| G-1 | Is a section ending at 18:45 in conflict with one starting at 18:45? | Resolved: no. spec.md now defines meeting times as half-open (Time Conflict, AC-036), found while writing formal/time_conflict.als |
 | G-2 | Is a section with 0 seats but status Open "full"? AC-019 changes both. | AC-019 |
 | G-3 | Is a co-requisite satisfied by a course in the same schedule, an earlier completed course, or both? | X-24, X-25 (only the unambiguous cases are tested) |
 | G-4 | How often to sync outside a registration window, and whether the window's end date is inclusive and in which time zone. | AC-020 (Spec issue 4 in architecture.md) |

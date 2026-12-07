@@ -15,10 +15,11 @@ This repository holds the AI-friendly specification for my semester project (con
 - [`plan.md`](plan.md): the implementation plan: 25 slices in dependency order, each with its criteria, tests, and skeleton functions, plus the design questions and how they were answered
 - [`review-notes.md`](review-notes.md): Project 2 AI review findings for the spec
 - [`architecture-notes.md`](architecture-notes.md): Project 3 process notes: how the NFRs were chosen, design questions and answers, and the architecture review
+- [`formal/`](formal/): Project 5 formal specification: an Alloy model of the time-conflict rule (FR-003, FR-011, AC-004), with the prompts, assumptions, run results, and write-up
 
 ## Status
 
-All 25 slices in `plan.md` are implemented, each merged through its own pull request (#1 to #25). The suite passes: **122 of 122 tests** across AC-001 to AC-035 and the 28 extra tests. The only stubs left are the real MavLINK gateway, which cannot be built without University access (architecture.md C3).
+All 25 slices in `plan.md` are implemented, each merged through its own pull request (#1 to #25). The suite passes: **126 of 126 tests** across AC-001 to AC-038 and the 28 extra tests (AC-036 to AC-038 and a lecture-plus-lab test were added with the formal model; see formal/README.md). The only stubs left are the real MavLINK gateway, which cannot be built without University access (architecture.md C3).
 
 ## Code
 
